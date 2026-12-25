@@ -6,7 +6,7 @@
 
 ## Community branch: RX 7800 XT and console web search
 
-> **Experimental community branch, not an official KVMem release.** It is based on upstream commit `ecfcc82f75348f453982a21352397e2d39c45a25`. Windows/RX 7800 XT use is still being evaluated, and sustained stability and answer-quality qualification are incomplete.
+> **Experimental community branch, not an official KVMem release.** It is based on upstream commit `ecfcc82f75348f453982a21352397e2d39c45a25`. Windows/RX 7800 XT use is still being evaluated, and sustained stability and answer-quality qualification are incomplete. This branch is provided as-is and may not receive ongoing maintenance, updates, or technical support.
 
 This branch adds focused Windows/Radiance build adjustments, an optional pre-extracted llama.cpp source path for the UI builder, and opt-in Bing search with bounded webpage excerpts and clickable sources in the lightweight console. Search is off by default and is never used for a request unless explicitly enabled.
 
