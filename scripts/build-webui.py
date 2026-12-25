@@ -75,6 +75,8 @@ def main():
     ap.add_argument('--full-ui', action='store_true',
                     help='build the complete upstream UI instead of the lightweight entry points')
     # 中文：--full-ui 构建完整上游 UI（含 PWA/manifest）；默认仅构建轻量级入口页面
+    ap.add_argument('--llamacpp-source', type=Path,
+                    help='use an already extracted pinned llama.cpp source tree instead of fetching the submodule')
     ap.add_argument('--monitor-only', action='store_true',
                     help='copy the monitor into an existing built UI; no Node.js required')
     args = ap.parse_args()
@@ -87,9 +89,14 @@ def main():
         print(args.output.resolve() / 'monitor')
         return
     work = prepare_workspace(args.build_dir, ROOT, args.full_ui)
-    subprocess.run([sys.executable, str(ROOT / 'scripts/prepare-backends.py'),
-                    '--backend', 'llamacpp'], check=True)
-    backend = ROOT / 'backends/llamacpp'
+    if args.llamacpp_source:
+        backend = args.llamacpp_source.resolve()
+        if not (backend / 'tools/ui/package-lock.json').is_file() or not (backend / 'LICENSE').is_file():
+            raise ValueError('--llamacpp-source must contain tools/ui/package-lock.json and LICENSE')
+    else:
+        subprocess.run([sys.executable, str(ROOT / 'scripts/prepare-backends.py'),
+                        '--backend', 'llamacpp'], check=True)
+        backend = ROOT / 'backends/llamacpp'
     versions = json.loads((ROOT / 'backends/versions.json').read_text(encoding='utf-8'))
     pin = versions['llamacpp']['base_commit']
     # Copy prepared sources: git archive of the parent omits submodules and their patches.
@@ -137,7 +144,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(work / 'dist', output, dirs_exist_ok=True)
     validate_icons(output)
-    shutil.copy2(ROOT / 'backends/llamacpp/LICENSE', output / 'llama.cpp-LICENSE')
+    shutil.copy2(backend / 'LICENSE', output / 'llama.cpp-LICENSE')
     copy_monitor(output)
     shutil.copy2(ROOT/'ui/monitor/history-export.html', output/'history-export.html')
     if args.full_ui:
