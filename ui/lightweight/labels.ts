@@ -159,4 +159,12 @@ export const english: Record<string, string> = {
     "This chat does not execute tools. Use a client that supports tools.",
   请先启动模型: "Start a model first",
   当前模型不支持图片: "The current model does not support images",
+  联网: "Web",
+  联网来源: "Web sources",
+  正在联网检索: "Searching the web",
+  已切换为纯离线模式: "Pure offline mode enabled",
+  "联网查询：使用必应搜索，问题会发送到搜索引擎；默认关闭":
+    "Web search uses Bing. Your question is sent to the search engine; off by default",
+  "联网查询已开启：本轮问题将发送给必应；网页内容会截断后放入上下文":
+    "Web search enabled: this question will be sent to Bing. Bounded page text will be added to the context",
 };

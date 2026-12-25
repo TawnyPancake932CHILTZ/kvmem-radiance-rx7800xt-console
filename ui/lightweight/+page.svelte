@@ -23,6 +23,7 @@
     Paperclip,
     SlidersHorizontal,
     Brain,
+    Globe,
     X,
     Trash2,
   } from "@lucide/svelte";
@@ -52,7 +53,9 @@
   let settingsOpen = $state(false),
     historyOpen = $state(false),
     migrationOpen = $state(false),
-    mobile = $state(false);
+    mobile = $state(false),
+    // Deliberately session-only: every reload starts in pure offline mode.
+    webSearch = $state(false);
   let historyButton: HTMLButtonElement | null = $state(null);
   let theme = $state("dark"),
     density = $state("comfortable"),
@@ -403,6 +406,13 @@
     void saveSettings();
     notice = t("已恢复当前服务设置");
   }
+  function toggleWebSearch() {
+    webSearch = !webSearch;
+    error = "";
+    notice = webSearch
+      ? t("联网查询已开启：本轮问题将发送给必应；网页内容会截断后放入上下文")
+      : t("已切换为纯离线模式");
+  }
   function reportGenerationError(message: string, conversationId: string | undefined = generatingConversation?.id) {
     if (conversationId) generationErrors.set(conversationId, message);
     if (!conversationId || active?.id === conversationId) error = message;
@@ -697,10 +707,19 @@
       preparing = false;
       loading = false;
       saveTimer = setInterval(persistReply, 750);
+      if (webSearch && mode !== "continue") live = { ...live, state: "searching" };
       await streamChat(
-        { ...opts, messages: history },
+        {
+          ...opts,
+          messages: history,
+          ...(webSearch && mode !== "continue" ? { web_search: true } : {}),
+        },
         controller.signal,
         (data) => {
+          if (data.kvmem?.web_search) {
+            reply.webSearch = data.kvmem.web_search;
+            draw();
+          }
           const choice = data.choices?.[0],
             delta = choice?.delta;
           if (delta?.tool_calls)
@@ -1171,7 +1190,17 @@
                       >{t("保存并重新生成")}</button>
                   </div>
                 </form>
-              {:else if m.role === "assistant"}<MarkdownContent
+              {:else if m.role === "assistant"}
+                {#if m.webSearch?.results?.length}<details class="web-sources">
+                    <summary><Globe size={14} />{t("联网来源")} · {m.webSearch.results.length}</summary>
+                    <ol>
+                      {#each m.webSearch.results as source}<li>
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">[{source.id}] {source.title}</a>
+                          {#if source.snippet}<p>{source.snippet}</p>{/if}
+                        </li>{/each}
+                    </ol>
+                  </details>{/if}
+                <MarkdownContent
                   content={m.content}
                 />{:else}<div class="user-text">
                   {m.content}
@@ -1274,7 +1303,9 @@
           </div>{/if}
         {#if viewingGeneration}<div class="live-line" role="status">
             <span class="pulse"></span>{t(
-              live?.state === "thinking"
+              live?.state === "searching"
+                ? "正在联网检索"
+                : live?.state === "thinking"
                 ? "思考中"
                 : live?.state === "answering"
                   ? "输出正文"
@@ -1347,6 +1378,15 @@
                     }}
                   /></label
                 ><button
+                type="button"
+                class="web-control"
+                class:active={webSearch}
+                aria-pressed={webSearch}
+                title={t("联网查询：使用必应搜索，问题会发送到搜索引擎；默认关闭")}
+                onclick={toggleWebSearch}
+                disabled={busy || loading || ctx?.state !== "ready"}
+                ><Globe size={15} />{t("联网")}：{webSearch ? t("开启") : t("关闭")}</button
+              ><button
                 type="button"
                 class="thinking-control"
                 onclick={() => (settingsOpen = true)}
@@ -2079,6 +2119,40 @@
   .thinking-budget {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  #app .quick-controls .web-control.active {
+    color: var(--s-info-text);
+    background: var(--s-info-tint);
+  }
+  .web-sources {
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--s-line-soft);
+    border-radius: 10px;
+    background: var(--s-surface);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .web-sources summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--s-info-text);
+  }
+  .web-sources ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .web-sources li + li { margin-top: 8px; }
+  .web-sources a { overflow-wrap: anywhere; }
+  .web-sources p {
+    margin: 2px 0 0;
+    color: var(--s-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   #app .quick-controls .changed {
     color: var(--s-info-text);

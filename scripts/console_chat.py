@@ -14,6 +14,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 from console_radiance import effective_settings, speculative_event
+from console_web import latest_user_text, search_web
 
 MAX_BODY = 64 * 1024 * 1024
 PARAMS = ('temperature', 'top_p', 'top_k', 'min_p', 'seed', 'max_tokens',
@@ -223,6 +224,23 @@ class ChatBridge:
         if not isinstance(payload, dict) or not isinstance(payload.get('messages'), list):
             raise ValueError('messages must be an array')
         payload = dict(payload, stream=True)
+        web_requested = payload.pop('web_search', False)
+        if type(web_requested) is not bool:
+            raise ValueError('web_search must be boolean')
+        web = None
+        if web_requested:
+            # Search is explicit and per-request. The browsing context is never
+            # persisted into chat history or sent when the toggle is off.
+            web, prompt = search_web(latest_user_text(payload['messages']))
+            messages = list(payload['messages'])
+            latest = max(i for i, message in enumerate(messages)
+                         if isinstance(message, dict) and message.get('role') == 'user')
+            messages.insert(latest, {'role': 'system', 'content': prompt})
+            payload['messages'] = messages
+            # Do not start inference after the browser aborted a slow search.
+            if (select.select([handler.connection], [], [], 0)[0]
+                    and not handler.connection.recv(1, socket.MSG_PEEK)):
+                raise ValueError('客户端已取消联网查询')
         # Reserve provider-managed tool execution for dedicated clients.
         if any(k in payload for k in ('strata_mcp','tools','tool_choice')):
             raise ValueError('This chat does not execute tools')
@@ -247,9 +265,10 @@ class ChatBridge:
             parsed = urlsplit(state['url'])
             conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=5)
             cancel = threading.Event()
-            record = {'id':request_id,'instance':state.get('instance'),'state':'waiting',
+            record = {'id':request_id,'instance':state.get('instance'),'state':'searching' if web else 'waiting',
                       'backend':state.get('active_config', {}).get('parameters', {}).get('Backend'),
-                      'started_at_ms':int(time.time()*1000),'finish_reason':None,'timings':None}
+                      'started_at_ms':int(time.time()*1000),'finish_reason':None,'timings':None,
+                      'web_search':web}
             with self.lock:
                 if request_id in self.records: raise ValueError('Duplicate request identity')
                 self.active[request_id]=(conn,cancel)
@@ -301,6 +320,9 @@ class ChatBridge:
             handler.send_header('X-Accel-Buffering','no')
             handler.send_header('Connection','close')
             handler.end_headers()
+            if web:
+                handler.wfile.write(b'data: '+json.dumps({'kvmem':{'web_search':web}},ensure_ascii=False).encode()+b'\n\n')
+                handler.wfile.flush()
             while not cancel.is_set():
                 # Detect a closed browser even when prefill produces no SSE data.
                 if select.select([handler.connection],[],[],0)[0]:
