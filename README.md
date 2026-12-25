@@ -4,6 +4,21 @@
 
 **Long-context conversations and AI agents on limited GPU memory.**
 
+## Community branch: RX 7800 XT and console web search
+
+> **Experimental community branch, not an official KVMem release.** It is based on upstream commit `ecfcc82f75348f453982a21352397e2d39c45a25`. Windows/RX 7800 XT use is still being evaluated, and sustained stability and answer-quality qualification are incomplete.
+
+This branch adds focused Windows/Radiance build adjustments, an optional pre-extracted llama.cpp source path for the UI builder, and opt-in Bing search with bounded webpage excerpts and clickable sources in the lightweight console. Search is off by default and is never used for a request unless explicitly enabled.
+
+The RX 7800 XT deployment used KVMem's **Windows RX 7800M/gfx1101 (Navi32)** work as its reference: see the [Radiance v2 migration and RX 7800M qualification](docs/radiance-v2-migration-20261116.md) and the [pre-merge audit](docs/radiance-v2-merge-audit-20261116.md). Those reports qualify only their recorded RX 7800M scope; they do not certify the RX 7800 XT or every RDNA3 configuration.
+
+Run the focused console tests from the repository root:
+
+```sh
+python tests/test_console_web.py
+python tests/test_console_chat_web.py
+```
+
 ## News
 
 - **2026-11-14 · AMD Radeon RX 9060 XT / 9070 / 9070 XT · Windows**\

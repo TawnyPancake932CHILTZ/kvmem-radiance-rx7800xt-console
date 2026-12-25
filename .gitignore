@@ -35,8 +35,11 @@ CLAUDE.md
 *.ninfer
 *.safetensors
 *.nkm
+*.rad
 /dsh-*/
 /results/
+/radiance-console/
+/radiance-console-state/
 
 # Private validation preferences and original unsanitized evidence.
 /.kvmem-local.json

@@ -4,6 +4,21 @@
 
 **在有限显存上运行长上下文对话和本地 AI Agent。**
 
+## 社区分支：RX 7800 XT 与控制台联网查询
+
+> **这是实验性社区分支，不是 KVMem 官方发布版。** 基于上游提交 `ecfcc82f75348f453982a21352397e2d39c45a25`。Windows／RX 7800 XT 的适配仍在验证中，持续稳定性和回答质量检测尚未完成。
+
+本分支包含针对 Windows／Radiance 的构建调整，允许 UI 构建脚本使用预先解压的 llama.cpp 源码，并在轻量控制台中加入可手动开启的必应搜索、有限长度网页摘录和可点击来源。联网默认关闭，只有针对单次请求明确开启后才会使用。
+
+本次 RX 7800 XT 部署参考了 KVMem 的 **Windows RX 7800M／gfx1101（Navi32）**适配成果，详见 [Radiance v2 迁移与 RX 7800M 验证记录](docs/radiance-v2-migration-20261116.md) 和 [合并前审计](docs/radiance-v2-merge-audit-20261116.md)。这些报告的验证范围仅限其中记录的 RX 7800M 环境，不代表 RX 7800 XT 或所有 RDNA3 配置均已通过同等验证。
+
+在仓库根目录运行以下专项测试：
+
+```sh
+python tests/test_console_web.py
+python tests/test_console_chat_web.py
+```
+
 ## News · 最新发布
 
 - **2026-11-14 · AMD Radeon RX 9060 XT / 9070 / 9070 XT · Windows**\
