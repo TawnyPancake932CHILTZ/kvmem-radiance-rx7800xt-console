@@ -12,6 +12,8 @@
 
 本次 RX 7800 XT 部署参考了 KVMem 的 **Windows RX 7800M／gfx1101（Navi32）**适配成果，详见 [Radiance v2 迁移与 RX 7800M 验证记录](docs/radiance-v2-migration-20261116.md) 和 [合并前审计](docs/radiance-v2-merge-audit-20261116.md)。这些报告的验证范围仅限其中记录的 RX 7800M 环境，不代表 RX 7800 XT 或所有 RDNA3 配置均已通过同等验证。
 
+本机 **Ryzen 7 3800X／32 GB 内存／RX 7800 XT** 的模型设置与单次实测见 [RX 7800 XT 本机配置和性能记录](docs/radiance-rx7800xt-local-performance-20261225.md)。Qwen3.8-27B IQ2R-L v4 在关闭草稿时的已记录样本为 **21.09～24.89 tokens/s 解码**；这不是保证值或持续性能范围。
+
 在仓库根目录运行以下专项测试：
 
 ```sh

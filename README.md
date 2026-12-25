@@ -12,6 +12,8 @@ This branch adds focused Windows/Radiance build adjustments, an optional pre-ext
 
 The RX 7800 XT deployment used KVMem's **Windows RX 7800M/gfx1101 (Navi32)** work as its reference: see the [Radiance v2 migration and RX 7800M qualification](docs/radiance-v2-migration-20261116.md) and the [pre-merge audit](docs/radiance-v2-merge-audit-20261116.md). Those reports qualify only their recorded RX 7800M scope; they do not certify the RX 7800 XT or every RDNA3 configuration.
 
+For the local Ryzen 7 3800X / 32 GB RAM / RX 7800 XT setup, the tested Qwen3.8-27B IQ2R-L v4 configuration and single-request measurements, see [RX 7800 XT local configuration and performance](docs/radiance-rx7800xt-local-performance-20261225.md). Drafting disabled measured **21.09–24.89 decode tokens/s** across the recorded samples; this is not a guaranteed or sustained-performance range.
+
 Run the focused console tests from the repository root:
 
 ```sh
