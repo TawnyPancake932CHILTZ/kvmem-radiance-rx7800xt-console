@@ -14,6 +14,8 @@ The RX 7800 XT deployment used KVMem's **Windows RX 7800M/gfx1101 (Navi32)** wor
 
 For the local Ryzen 7 3800X / 32 GB RAM / RX 7800 XT setup, the tested Qwen3.8-27B IQ2R-L v4 configuration and single-request measurements, see [RX 7800 XT local configuration and performance](docs/radiance-rx7800xt-local-performance-20261225.md). Drafting disabled measured **21.09–24.89 decode tokens/s** across the recorded samples; this is not a guaranteed or sustained-performance range.
 
+For the pinned source, dependency, `gfx1101` build, console setup, model verification and bounded functional-check sequence, see the [Windows RX 7800 XT Radiance v2 reproduction guide](docs/radiance-v2-rx7800xt-reproduction-20261225.md). It is a generalized account of one local deployment, not evidence of a successful reproduction on another computer.
+
 Run the focused console tests from the repository root:
 
 ```sh

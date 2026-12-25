@@ -14,6 +14,8 @@
 
 本机 **Ryzen 7 3800X／32 GB 内存／RX 7800 XT** 的模型设置与单次实测见 [RX 7800 XT 本机配置和性能记录](docs/radiance-rx7800xt-local-performance-20261225.md)。Qwen3.8-27B IQ2R-L v4 在关闭草稿时的已记录样本为 **21.09～24.89 tokens/s 解码**；这不是保证值或持续性能范围。
 
+固定源码、依赖准备、`gfx1101` 编译、控制台设置、模型校验和有界功能复核步骤见 [Windows RX 7800 XT Radiance v2 复现指南](docs/radiance-v2-rx7800xt-reproduction-20261225.md)。该指南由一次本机部署整理而来，不代表已经在另一台电脑上复现成功。
+
 在仓库根目录运行以下专项测试：
 
 ```sh
